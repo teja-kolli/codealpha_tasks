@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SocialApp - Home</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+        }
+
+        .navbar {
+            background: #6c63ff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 500;
+        }
+
+        .container {
+            width: 60%;
+            margin: 30px auto;
+        }
+
+        .create-post {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .create-post textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            resize: none;
+            height: 80px;
+        }
+
+        .create-post button {
+            margin-top: 10px;
+            padding: 8px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #6c63ff;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .post-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 12px;
+        }
+
+        .username {
+            font-weight: bold;
+        }
+
+        .post-content {
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+
+        .post-image {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #6c63ff;
+            font-weight: 500;
+        }
+
+        @media(max-width: 768px) {
+            .container {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <h2>SocialApp</h2>
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'profile' request.user.username %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Create Post -->
+        <div class="create-post">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <textarea name="content" placeholder="What's on your mind?" required></textarea>
+                <br>
+                <input type="file" name="image">
+                <br>
+                <button type="submit">Post</button>
+            </form>
+        </div>
+
+        <!-- Dynamic Posts -->
+        {% for post in posts %}
+        <div class="post-card">
+
+            <div class="post-header">
+                {% if post.author.profile.profile_pic %}
+                    <img src="{{ post.author.profile.profile_pic.url }}" class="profile-pic">
+                {% else %}
+                    <img src="https://via.placeholder.com/45" class="profile-pic">
+                {% endif %}
+
+                {% if request.user in post.likes.all %}
+               <a href="{% url 'unlike_post' post.id %}">❤️ Unlike</a>
+              {% else %}
+              <a href="{% url 'like_post' post.id %}">🤍 Like</a>
+              {% endif %}
+             {{ post.likes.count }} Likes
+
+                <div>
+                    <div class="username">
+                        {{ post.author.username }}
+                    </div>
+                    <small>{{ post.created_at|date:"M d, Y H:i" }}</small>
+                </div>
+            </div>
+
+            <div class="post-content">
+                {{ post.content }}
+            </div>
+            <!--  bottom line -->
+            {% for post in posts %}
+                {{ post.author.username }}
+                {{ post.content }}
+                {{ post.created_at }}
+            {% endfor %}
+
+            {% if post.image %}
+                <img src="{{ post.image.url }}" class="post-image">
+            {% endif %}
+
+            <div class="post-actions">
+                <button class="action-btn">
+                    ❤️ {{ post.likes.count }} Likes
+                </button>
+                <button class="action-btn">
+                    💬 {{ post.comment_set.count }} Comments
+                </button>
+            </div>
+
+        </div>
+        {% empty %}
+            <p>No posts yet.</p>
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

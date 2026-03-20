@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ user_profile.username }} - Profile</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #f3f4f7, #e4e6eb);
+        }
+
+        .navbar {
+            background: #6c63ff;
+            padding: 15px 40px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            width: 70%;
+            margin: 40px auto;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .profile-pic {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .stat {
+            margin: 0 20px;
+            text-align: center;
+        }
+
+        .stat h3 {
+            margin: 0;
+        }
+
+        .follow-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .follow {
+            background: #6c63ff;
+            color: white;
+        }
+
+        .unfollow {
+            background: #ff4d6d;
+            color: white;
+        }
+
+        .posts-section {
+            margin-top: 40px;
+        }
+
+        .post-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: gray;
+        }
+
+        .delete-btn {
+            color: red;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        @media(max-width: 768px) {
+            .container {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div><strong>SocialApp</strong></div>
+        <div>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Profile Info -->
+        <div class="profile-card">
+            <div class="profile-pic"></div>
+
+            <h2>{{ user_profile.username }}</h2>
+
+            {% if user_profile.profile.bio %}
+                <p>{{ user_profile.profile.bio }}</p>
+            {% else %}
+                <p>No bio yet.</p>
+            {% endif %}
+
+            <div class="stats">
+                <div class="stat">
+                    <h3>{{ posts.count }}</h3>
+                    <p>Posts</p>
+                </div>
+                <div class="stat">
+                    <h3>{{ followers_count }}</h3>
+                    <p>Followers</p>
+                </div>
+                <div class="stat">
+                    <h3>{{ following_count }}</h3>
+                    <p>Following</p>
+                </div>
+            </div>
+
+            {% if request.user != user_profile %}
+                {% if is_following %}
+                    <a href="{% url 'unfollow_user' user_profile.username %}">
+                        <button class="follow-btn unfollow">Unfollow</button>
+                    </a>
+                {% else %}
+                    <a href="{% url 'follow_user' user_profile.username %}">
+                        <button class="follow-btn follow">Follow</button>
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- User Posts -->
+        <div class="posts-section">
+            <h2>{{ user_profile.username }}'s Posts</h2>
+
+            {% for post in posts %}
+                <div class="post-card">
+                    <p>{{ post.content }}</p>
+                    <div class="post-time">
+                        {{ post.created_at|date:"M d, Y H:i" }}
+                    </div>
+
+                    {% if request.user == post.author %}
+                        <a class="delete-btn" href="{% url 'delete_post' post.id %}">Delete</a>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>No posts yet.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</body>
+</html>

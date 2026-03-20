@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ product.name }} | ShopEase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #4e73df, #1cc88a);
+            padding: 15px 40px;
+            color: white;
+        }
+
+        .container {
+            width: 85%;
+            margin: 50px auto;
+            display: flex;
+            gap: 40px;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .product-image img {
+            width: 400px;
+            border-radius: 12px;
+        }
+
+        .product-details {
+            flex: 1;
+        }
+
+        .price {
+            font-size: 24px;
+            color: #1cc88a;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #4e73df;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .related {
+            width: 85%;
+            margin: 40px auto;
+        }
+
+        .related-grid {
+            display: flex;
+            gap: 20px;
+        }
+
+        .related-card {
+            background: white;
+            padding: 15px;
+            width: 200px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .related-card img {
+            width: 100%;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <strong>ShopEase</strong>
+</div>
+
+<div class="container">
+
+    <div class="product-image">
+        <img src="{{ product.image.url }}">
+    </div>
+
+    <div class="product-details">
+        <h1>{{ product.name }}</h1>
+
+        <p><strong>Category:</strong> {{ product.category.name }}</p>
+
+        <div class="price">₹{{ product.price }}</div>
+
+        <p>{{ product.description }}</p>
+
+        <p><strong>Stock:</strong> {{ product.stock }}</p>
+
+        <button class="btn">Add to Cart</button>
+    </div>
+
+</div>
+
+<!-- Related Products -->
+
+<div class="related">
+    <h2>Related Products</h2>
+
+    <div class="related-grid">
+        {% for item in related_products %}
+        <div class="related-card">
+            <img src="{{ item.image.url }}">
+            <h4>{{ item.name }}</h4>
+            <p>₹{{ item.price }}</p>
+            <a href="{% url 'product_detail' item.slug %}">View</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

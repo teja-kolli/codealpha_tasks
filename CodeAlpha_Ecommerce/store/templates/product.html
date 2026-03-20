@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopEase - Products</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #4e73df, #1cc88a);
+            padding: 15px 40px;
+            color: white;
+        }
+
+        /* CATEGORY HEADER */
+        .categories {
+            background: white;
+            padding: 15px 40px;
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+        }
+
+        .categories a {
+            text-decoration: none;
+            padding: 8px 15px;
+            background: #e3e6f0;
+            border-radius: 20px;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .categories a:hover {
+            background: #4e73df;
+            color: white;
+        }
+
+        /* PRODUCTS SECTION */
+        .container {
+            width: 85%;
+            margin: 40px auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .price {
+            color: #1cc88a;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            background: #4e73df;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h2>ShopEase</h2>
+</div>
+
+<!-- CATEGORY HEADER -->
+<div class="categories">
+
+    <a href="{% url 'product' %}">All</a>
+
+    {% for category in categories %}
+        <a href="{% url 'products_by_category' category.slug %}">
+            {{ category.name }}
+        </a>
+    {% endfor %}
+
+</div>
+
+<!-- PRODUCTS GRID -->
+<div class="container">
+
+    {% if selected_category %}
+        <h2>{{ selected_category.name }}</h2>
+    {% else %}
+        <h2>All Products</h2>
+    {% endif %}
+
+    <div class="grid">
+
+        {% for product in products %}
+        <div class="card">
+
+            <a href="{% url 'product_detail' product.slug %}">
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            </a>
+
+            <h3>
+                <a href="{% url 'product_detail' product.slug %}" style="text-decoration:none; color:black;">
+                    {{ product.name }}
+                </a>
+            </h3>
+
+            <div class="price">₹{{ product.price }}</div>
+
+            <button onclick="addToCart('{{ product.name }}',{{ product.price}})">Add to Cart</button>
+
+        </div>
+        {% empty %}
+            <p>No products found.</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+<script>
+    function addToCart(name, price) {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        let existing = cart.find(item => item.name === name);
+
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({
+                name: name,
+                price: price,
+                quantity: 1
+            });
+        }
+
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updateCartCount();
+        alert("Item added to cart!");
+    }
+
+    function updateCartCount() {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        let totalItems = 0;
+        cart.forEach(item => totalItems += item.quantity);
+        document.getElementById("cart-count").innerText = totalItems;
+    }
+
+    updateCartCount();
+</script>
+
+</body>
+</html>

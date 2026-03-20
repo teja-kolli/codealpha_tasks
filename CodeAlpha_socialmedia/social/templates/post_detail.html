@@ -1,0 +1,17 @@
+<h2>{{ post.author.username }}</h2>
+<p>{{ post.content }}</p>
+
+<h3>Comments</h3>
+{% for comment in post.comment_set.all %}
+<p><b>{{ comment.user.username }}</b>: {{ comment.text }}
+{% if comment.user == request.user %}
+<a href="{% url 'delete_comment' comment.id %}">Delete</a>
+{% endif %}
+</p>
+{% endfor %}
+
+<form method="POST" action="{% url 'add_comment' post.id %}">
+{% csrf_token %}
+<input type="text" name="text" placeholder="Add comment">
+<button type="submit">Comment</button>
+</form>
